@@ -11,6 +11,7 @@
  */
 
 const Alerts = (function () {
+  const T = (zh, en) => (window.FieldBoxUI ? FieldBoxUI.t(zh, en) : zh);
   const TTL = 10 * 60 * 1000;
   const cache = {};
 
@@ -22,12 +23,12 @@ const Alerts = (function () {
     try {
       const r = await fetch(`${CONFIG.CWA_BASE}${id}?Authorization=${CONFIG.CWA_API_KEY}`,
         { signal: ctl.signal });
-      if (!r.ok) throw new Error(`${id} 取得失敗 ${r.status}`);
+      if (!r.ok) throw new Error(T(`${id} 取得失敗 ${r.status}`, `Failed to load ${id} (${r.status})`));
       const j = await r.json();
       cache[id] = { at: Date.now(), data: j };
       return j;
     } catch (err) {
-      if (err.name === 'AbortError') throw new Error('警特報連線逾時');
+      if (err.name === 'AbortError') throw new Error(T('警特報連線逾時', 'Warning data connection timed out'));
       throw err;
     } finally { clearTimeout(timer); }
   }
@@ -82,10 +83,10 @@ const Alerts = (function () {
   /** 依近中心最大風速分級（中央氣象署標準，單位 m/s） */
   function grade(ms) {
     if (ms === null) return '';
-    if (ms < 17.2) return '熱帶性低氣壓';
-    if (ms < 32.7) return '輕度颱風';
-    if (ms < 51.0) return '中度颱風';
-    return '強烈颱風';
+    if (ms < 17.2) return T('熱帶性低氣壓', 'Tropical depression');
+    if (ms < 32.7) return T('輕度颱風', 'Mild typhoon');
+    if (ms < 51.0) return T('中度颱風', 'Moderate typhoon');
+    return T('強烈颱風', 'Strong typhoon');
   }
 
   function parseFix(f, isForecast) {
@@ -103,7 +104,11 @@ const Alerts = (function () {
       pressure: num(f.Pressure),
       moveSpeed: num(f.MovingSpeed),
       moveDir: f.MovingDirection || null,
-      movePred: (f.MovingPrediction || []).filter((m) => m.lang === 'zh-hant').map((m) => m.value)[0] || null,
+      movePred: (() => {
+        const mp = f.MovingPrediction || [];
+        const want = (window.FieldBoxUI && FieldBoxUI.lang === 'en') ? 'en' : 'zh-hant';
+        return (mp.find((m) => m.lang === want) || mp.find((m) => m.lang === 'zh-hant') || {}).value || null;
+      })(),
       r15: f.Circle15ms ? num(f.Circle15ms.Radius) : null,
       r25: f.Circle25ms ? num(f.Circle25ms.Radius) : null,
       quad15: Object.keys(quad).length ? quad : null,

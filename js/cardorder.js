@@ -6,6 +6,7 @@
  */
 
 const CardOrder = (function () {
+  const T = (zh, en) => (window.FieldBoxUI ? FieldBoxUI.t(zh, en) : zh);
   const KEY = 'gotime.cardorder';
   let stack = null;
 
@@ -78,8 +79,12 @@ const CardOrder = (function () {
       grip.type = 'button';
       grip.className = 'drag-h';
       grip.textContent = '⠿';
-      grip.title = '按住拖曳可調整卡片順序';
-      grip.setAttribute('aria-label', '拖曳排序');
+      const labelGrip = () => {
+        grip.title = T('按住拖曳可調整卡片順序', 'Drag to reorder cards');
+        grip.setAttribute('aria-label', T('拖曳排序', 'Drag to reorder'));
+      };
+      labelGrip();
+      document.addEventListener('fb:langchange', labelGrip);
       h2.insertBefore(grip, h2.firstChild);
       grip.addEventListener('pointerdown', (e) => startDrag(card, e));
     }

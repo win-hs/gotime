@@ -10,6 +10,7 @@
  */
 
 const Radar = (function () {
+  const T = (zh, en) => (window.FieldBoxUI ? FieldBoxUI.t(zh, en) : zh);
   const META = 'https://opendata.cwa.gov.tw/fileapi/v1/opendataapi/O-A0058-003';
   const OUT = 1800;          // 輸出邊長（原圖 3600 對顯示而言過剩）
   const SAT_MIN = 25;        // 飽和度門檻：低於此視為地圖裝飾（白底/灰海岸線）→ 去背
@@ -26,7 +27,7 @@ const Radar = (function () {
     const timer = setTimeout(() => ctl.abort(), 15000);
     try {
       const r = await fetch(url, { signal: ctl.signal });
-      if (!r.ok) throw new Error('雷達資料取得失敗 ' + r.status);
+      if (!r.ok) throw new Error(T('雷達資料取得失敗 ', 'Failed to load radar data ') + r.status);
       const j = JSON.parse(await r.text());
       const ds = j.cwaopendata.dataset;
       const ps = ds.datasetInfo.parameterSet;
@@ -34,7 +35,7 @@ const Radar = (function () {
       const [s, n] = ps.LatitudeRange.split('-').map(Number);
       return { image: ds.resource.ProductURL, time: ds.DateTime, bounds: [[s, w], [n, e]] };
     } catch (err) {
-      if (err.name === 'AbortError') throw new Error('雷達資料連線逾時');
+      if (err.name === 'AbortError') throw new Error(T('雷達資料連線逾時', 'Radar data connection timed out'));
       throw err;
     } finally { clearTimeout(timer); }
   }
@@ -49,7 +50,7 @@ const Radar = (function () {
     const srcUrl = URL.createObjectURL(blob);
     const img = await new Promise((res, rej) => {
       const i = new Image();
-      i.onload = () => res(i); i.onerror = () => rej(new Error('雷達圖載入失敗'));
+      i.onload = () => res(i); i.onerror = () => rej(new Error(T('雷達圖載入失敗', 'Failed to load radar image')));
       i.src = srcUrl;
     });
 

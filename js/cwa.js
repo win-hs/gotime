@@ -4,6 +4,7 @@
  */
 
 const CWA = (function () {
+  const T = (zh, en) => (window.FieldBoxUI ? FieldBoxUI.t(zh, en) : zh);
   const cache = new Map();
   const TIMEOUT = 15000;
 
@@ -16,13 +17,13 @@ const CWA = (function () {
     const timer = setTimeout(() => ctl.abort(), TIMEOUT);
     try {
       const r = await fetch(CONFIG.CWA_BASE + dataid + '?' + q, { signal: ctl.signal });
-      if (!r.ok) throw new Error(r.status === 401 ? '授權碼無效或已失效' : '氣象署伺服器錯誤 ' + r.status);
+      if (!r.ok) throw new Error(r.status === 401 ? T('授權碼無效或已失效', 'CWA API key invalid or expired') : T('氣象署伺服器錯誤 ', 'CWA server error ') + r.status);
       const j = await r.json();
-      if (j.success !== 'true') throw new Error('氣象署回應異常');
+      if (j.success !== 'true') throw new Error(T('氣象署回應異常', 'Unexpected CWA response'));
       cache.set(key, j);
       return j;
     } catch (e) {
-      if (e.name === 'AbortError') throw new Error('連線逾時，請重試');
+      if (e.name === 'AbortError') throw new Error(T('連線逾時，請重試', 'Connection timed out — please retry'));
       throw e;
     } finally { clearTimeout(timer); }
   }
@@ -37,7 +38,7 @@ const CWA = (function () {
   async function tide(pointName) {
     const j = await get('F-A0021-001', { LocationName: pointName });
     const fc = j.records.TideForecasts;
-    if (!fc || !fc.length) throw new Error('查無此潮汐預報點');
+    if (!fc || !fc.length) throw new Error(T('查無此潮汐預報點', 'No tide forecast point found'));
     const daily = fc[0].Location.TimePeriods.Daily;
 
     // ⚠ 氣象署回傳的 Daily 未依日期排序，務必自行排序
@@ -103,7 +104,7 @@ const CWA = (function () {
   async function fetchWeather(dataid, townName, els) {
     const j = await get(dataid, { LocationName: townName, ElementName: els.join(',') });
     const locs = j.records.Locations[0].Location;
-    if (!locs || !locs.length) throw new Error('查無此鄉鎮天氣資料');
+    if (!locs || !locs.length) throw new Error(T('查無此鄉鎮天氣資料', 'No township weather data found'));
     return mergePeriods(locs[0].WeatherElement).map(normalize);
   }
 

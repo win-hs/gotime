@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW" data-fb-title-zh="GoTime：開工吉時" data-fb-title-en="GoTime: Best Time to Head Out"
+      data-fb-desc-zh="GoTime 開工吉時：生態調查出勤時機查詢。日出日落、曙暮光、月相、潮汐、鄉鎮天氣與雷達回波一頁看完，並依自訂規則算出調查時段、匯出行事曆。"
+      data-fb-desc-en="GoTime: plan ecological fieldwork timing — sunrise/sunset, twilight, moon phase, tides, township weather and radar on one page, with custom rules that compute your survey windows and export them to a calendar.">
 <head>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-47N93VC0CC"></script>
@@ -19,30 +21,85 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://win-hs.github.io/gotime/">
 <meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="Field-Box 野外調查工具箱">
+<meta property="og:image" content="https://win-hs.github.io/gotime/logo.svg">
+<meta property="og:image:alt" content="GoTime logo">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="GoTime：開工吉時">
+<meta name="twitter:description" content="日出日落、曙暮光、月相、潮汐、天氣與雷達回波一頁看完，並算出你的調查時段。">
+<meta name="twitter:image" content="https://win-hs.github.io/gotime/logo.svg">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131314">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="logo.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "GoTime：開工吉時",
+  "alternateName": "GoTime: Best Time to Head Out",
+  "url": "https://win-hs.github.io/gotime/",
+  "description": "GoTime 開工吉時：生態調查出勤時機查詢。日出日落、曙暮光、月相、潮汐、鄉鎮天氣與雷達回波一頁看完，並依自訂規則算出調查時段、匯出行事曆。",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": ["zh-TW", "en"],
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
+  "featureList": [
+    "日出日落與三段曙暮光（本機天文計算）",
+    "月相、照度與月出月落",
+    "中央氣象署潮汐預報與潮汐表",
+    "鄉鎮天氣預報、逐時雨量與降雨機率",
+    "定量降水預報圖與雷達回波疊圖",
+    "警特報與颱風路徑提示",
+    "自訂規則計算調查時段，匯出 .ics / Google 日曆"
+  ],
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Field-Box 野外調查工具箱",
+    "url": "https://win-hs.github.io/portfolio/field-box/"
+  }
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="lib/leaflet/leaflet.css?v=20261118a">
+<!-- Field-Box shared UI: theme (sun|moon pill) + 中文/EN, remembered across all tools.
+     ?v=2 cache-busts GitHub Pages/browser caches; bump when shared assets change. -->
+<script src="https://win-hs.github.io/portfolio/assets/js/field-box-ui.js?v=2"></script>
+<link rel="stylesheet" href="https://win-hs.github.io/portfolio/assets/css/field-box-ui.css?v=2">
 <link rel="stylesheet" href="css/app.css?v=20261118a">
 </head>
 <body>
+<noscript><p style="padding:16px">這個工具需要 JavaScript 才能運作。This tool requires JavaScript.</p></noscript>
 
 <header class="app-bar">
   <div class="app-bar-brand">
-    <img class="app-bar-logo" src="logo.svg" alt="" width="32" height="32">
-    <h1 class="app-bar-title">GoTime：開工吉時</h1>
+    <img class="app-bar-logo" src="logo.svg" alt="GoTime logo" width="32" height="32">
+    <h1 class="app-bar-title" data-i18n-zh="GoTime：開工吉時" data-i18n-en="GoTime: Best Time to Head Out">GoTime：開工吉時</h1>
   </div>
   <nav class="app-bar-actions">
     <a class="md-btn" href="https://win-hs.github.io/portfolio/field-box/">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg>
-      返回 Field-Box 首頁
+      <span data-i18n-zh="返回 Field-Box 首頁" data-i18n-en="Back to Field-Box">返回 Field-Box 首頁</span>
     </a>
     <button type="button" class="md-btn fb-contact-open" data-tool="GoTime">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
-      回報問題
+      <span data-i18n-zh="回報問題" data-i18n-en="Report a problem">回報問題</span>
     </button>
-    <span class="visit-chip">總造訪次數<b id="visits">00000000</b></span>
+    <span class="visit-chip"><span data-i18n-zh="造訪" data-i18n-en="Visits">造訪</span><b id="visits">—</b><span data-i18n-zh="次" data-i18n-en="">次</span></span>
+    <span class="fb-theme" role="group" aria-label="Theme">
+      <button type="button" data-fb-theme="light" aria-label="日間模式"></button>
+      <button type="button" data-fb-theme="dark" aria-label="夜間模式"></button>
+    </span>
+    <span class="fb-lang" role="group" aria-label="Language">
+      <button type="button" data-fb-lang="zh">中文</button>
+      <button type="button" data-fb-lang="en">EN</button>
+    </span>
   </nav>
 </header>
 
@@ -51,7 +108,7 @@
   <div class="wrap ab-inner">
     <span class="ab-ico" aria-hidden="true">⚠</span>
     <div class="ab-text" id="alert-banner-text"></div>
-    <button class="ab-more" id="alert-banner-more">查看詳情</button>
+    <button type="button" class="ab-more" id="alert-banner-more" data-i18n-zh="查看詳情" data-i18n-en="Details">查看詳情</button>
   </div>
 </div>
 
@@ -61,17 +118,19 @@
   <div class="top-grid">
 
     <section class="panel">
-      <h2 class="panel-h">位置</h2>
+      <h2 class="panel-h" data-i18n-zh="位置" data-i18n-en="Location">位置</h2>
       <div id="map"></div>
       <div class="loc-label" id="coord-label"></div>
       <form class="loc-row" id="coord-form" autocomplete="off">
         <div class="search-wrap">
+          <label class="visually-hidden" for="coord-input" data-i18n-zh="地名或座標" data-i18n-en="Place name or coordinates">地名或座標</label>
           <input type="text" id="coord-input" placeholder="地名或座標"
+                 data-i18n-placeholder-zh="地名或座標" data-i18n-placeholder-en="Place name or coordinates"
                  role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest">
           <div class="suggest" id="suggest" role="listbox"></div>
         </div>
-        <button type="submit" class="md-btn-out">搜尋</button>
-        <button type="button" class="md-btn-out" id="locate-btn">定位</button>
+        <button type="submit" class="md-btn-out" data-i18n-zh="搜尋" data-i18n-en="Search">搜尋</button>
+        <button type="button" class="md-btn-out" id="locate-btn" data-i18n-zh="定位" data-i18n-en="Locate">定位</button>
         <div class="fav-wrap">
           <button type="button" class="md-btn-out fav-toggle" id="fav-toggle">
             <span id="fav-current">常用地點</span>
@@ -79,28 +138,29 @@
           </button>
           <div class="fav-menu" id="fav-menu"></div>
         </div>
-        <button type="button" class="md-btn-out" id="fav-add">★ 加入</button>
+        <button type="button" class="md-btn-out" id="fav-add" data-i18n-zh="★ 加入" data-i18n-en="★ Save">★ 加入</button>
       </form>
     </section>
 
     <section class="panel">
-      <h2 class="panel-h">開工吉時</h2>
+      <h2 class="panel-h" data-i18n-zh="開工吉時" data-i18n-en="Survey timing">開工吉時</h2>
       <div class="date-row">
-        <button class="md-btn-out" id="today-btn">今天</button>
-        <button class="md-btn-out icon-only" id="prev-day" title="前一天">◀</button>
+        <button type="button" class="md-btn-out" id="today-btn" data-i18n-zh="今天" data-i18n-en="Today">今天</button>
+        <button type="button" class="md-btn-out icon-only" id="prev-day" title="前一天" aria-label="前一天" data-i18n-title-zh="前一天" data-i18n-title-en="Previous day">◀</button>
+        <label class="visually-hidden" for="date-input" data-i18n-zh="日期" data-i18n-en="Date">日期</label>
         <input type="date" id="date-input">
-        <button class="md-btn-out icon-only" id="next-day" title="後一天">▶</button>
+        <button type="button" class="md-btn-out icon-only" id="next-day" title="後一天" aria-label="後一天" data-i18n-title-zh="後一天" data-i18n-title-en="Next day">▶</button>
         <span class="grow"></span>
         <div class="seg" id="range-seg"></div>
       </div>
 
       <div class="toggle-row">
-        <label class="ck"><input type="checkbox" class="card-ck" data-id="weather"> 天氣</label>
-        <label class="ck"><input type="checkbox" class="card-ck" data-id="rain"> 雨量</label>
-        <label class="ck"><input type="checkbox" class="card-ck" data-id="qpf"> 定量降水</label>
-        <label class="ck"><input type="checkbox" class="card-ck" data-id="moon"> 月相</label>
-        <label class="ck"><input type="checkbox" class="card-ck" data-id="sun"> 日出/落</label>
-        <label class="ck"><input type="checkbox" class="card-ck" data-id="tide"> 潮汐</label>
+        <label class="ck"><input type="checkbox" class="card-ck" data-id="weather"> <span data-i18n-zh="天氣" data-i18n-en="Weather">天氣</span></label>
+        <label class="ck"><input type="checkbox" class="card-ck" data-id="rain"> <span data-i18n-zh="雨量" data-i18n-en="Rainfall">雨量</span></label>
+        <label class="ck"><input type="checkbox" class="card-ck" data-id="qpf"> <span data-i18n-zh="定量降水" data-i18n-en="QPF">定量降水</span></label>
+        <label class="ck"><input type="checkbox" class="card-ck" data-id="moon"> <span data-i18n-zh="月相" data-i18n-en="Moon">月相</span></label>
+        <label class="ck"><input type="checkbox" class="card-ck" data-id="sun"> <span data-i18n-zh="日出/落" data-i18n-en="Sunrise/set">日出/落</span></label>
+        <label class="ck"><input type="checkbox" class="card-ck" data-id="tide"> <span data-i18n-zh="潮汐" data-i18n-en="Tide">潮汐</span></label>
       </div>
 
       <div class="toggle-row src-row">
@@ -108,24 +168,24 @@
           <span class="sw-track"><span class="sw-knob"></span></span>
           <span class="sw-label" id="radar-label">雷達回波</span>
         </button>
-        <span class="src-tag">中央氣象署</span>
-        <a class="md-chip" id="lnk-radar" target="_blank" rel="noopener">雷達回波</a>
-        <a class="md-chip" id="lnk-qpf" target="_blank" rel="noopener">定量降水預報</a>
+        <span class="src-tag" data-i18n-zh="中央氣象署" data-i18n-en="CWA (data in Chinese)">中央氣象署</span>
+        <a class="md-chip" id="lnk-radar" target="_blank" rel="noopener" data-i18n-zh="雷達回波" data-i18n-en="Radar">雷達回波</a>
+        <a class="md-chip" id="lnk-qpf" target="_blank" rel="noopener" data-i18n-zh="定量降水預報" data-i18n-en="QPF forecast">定量降水預報</a>
         <span class="src-tag">NCDR</span>
-        <a class="md-chip" id="lnk-rain" target="_blank" rel="noopener">落雨小幫手</a>
+        <a class="md-chip" id="lnk-rain" target="_blank" rel="noopener" data-i18n-zh="落雨小幫手" data-i18n-en="Rain helper">落雨小幫手</a>
       </div>
 
       <div class="plan-summary" id="plan-summary"></div>
 
       <div class="panel-foot">
-        <button class="md-btn-out" id="rules-btn">調查規劃</button>
+        <button type="button" class="md-btn-out" id="rules-btn" data-i18n-zh="調查規劃" data-i18n-en="Plan surveys">調查規劃</button>
         <div class="share-wrap">
-          <button class="md-btn-fill" id="share-btn">分享開工吉時 ▾</button>
+          <button type="button" class="md-btn-fill" id="share-btn" data-i18n-zh="分享開工吉時 ▾" data-i18n-en="Share timing ▾">分享開工吉時 ▾</button>
           <div class="share-menu" id="share-menu">
-            <button type="button" class="share-item" data-m="text">複製純文字</button>
-            <button type="button" class="share-item" data-m="image">複製分享圖</button>
-            <button type="button" class="share-item" data-m="link">複製本頁面連結</button>
-            <button type="button" class="share-item" data-m="ics">匯出 .ics 行事曆</button>
+            <button type="button" class="share-item" data-m="text" data-i18n-zh="複製純文字" data-i18n-en="Copy as text">複製純文字</button>
+            <button type="button" class="share-item" data-m="image" data-i18n-zh="複製分享圖" data-i18n-en="Copy share image">複製分享圖</button>
+            <button type="button" class="share-item" data-m="link" data-i18n-zh="複製本頁面連結" data-i18n-en="Copy link to this page">複製本頁面連結</button>
+            <button type="button" class="share-item" data-m="ics" data-i18n-zh="匯出 .ics 行事曆" data-i18n-en="Export .ics calendar">匯出 .ics 行事曆</button>
           </div>
         </div>
       </div>
@@ -138,25 +198,25 @@
 
   <!-- 只在有警特報或颱風接近時才出現 -->
   <section class="card card-alert" id="card-alert" hidden>
-    <h2><span class="h-title">⚠ 警特報與颱風</span>
+    <h2><span class="h-title" data-i18n-zh="⚠ 警特報與颱風" data-i18n-en="⚠ Warnings & typhoons">⚠ 警特報與颱風</span>
       <span class="h-tools">
-        <span class="src-tag">中央氣象署</span>
-        <a class="md-chip" id="lnk-ty" target="_blank" rel="noopener">颱風動態</a>
-        <a class="md-chip" id="lnk-warn" target="_blank" rel="noopener">警特報</a>
+        <span class="src-tag" data-i18n-zh="中央氣象署" data-i18n-en="CWA (data in Chinese)">中央氣象署</span>
+        <a class="md-chip" id="lnk-ty" target="_blank" rel="noopener" data-i18n-zh="颱風動態" data-i18n-en="Typhoon info">颱風動態</a>
+        <a class="md-chip" id="lnk-warn" target="_blank" rel="noopener" data-i18n-zh="警特報" data-i18n-en="Warnings">警特報</a>
       </span></h2>
     <div class="card-body" id="alert-body"></div>
   </section>
 
   <section class="card" id="card-multi">
-    <h2><span class="h-title">📅 天氣預報</span>
+    <h2><span class="h-title" data-i18n-zh="📅 天氣預報" data-i18n-en="📅 Weather forecast">📅 天氣預報</span>
       <span class="h-tools"><div class="seg" id="range-seg2"></div></span></h2>
     <div class="card-body" id="multi-body"></div>
   </section>
 
   <section class="card" id="card-rain">
-    <h2><span class="h-title">🌧️ 雨量與降雨機率預測</span>
+    <h2><span class="h-title" data-i18n-zh="🌧️ 雨量與降雨機率預測" data-i18n-en="🌧️ Rainfall & rain probability">🌧️ 雨量與降雨機率預測</span>
       <span class="h-tools">
-        <span class="src-tag">中央氣象署</span>
+        <span class="src-tag" data-i18n-zh="中央氣象署" data-i18n-en="CWA (data in Chinese)">中央氣象署</span>
         <span class="src-tag">Open-Meteo</span>
         <div class="seg" id="range-seg3"></div>
       </span></h2>
@@ -165,35 +225,36 @@
 
   <!-- 氣象署官方 QPF 圖，直接引用原圖（純 <img> 不碰 canvas，故不需要 CORS） -->
   <section class="card" id="card-qpf">
-    <h2><span class="h-title">🗺️ 定量降水預報</span>
+    <h2><span class="h-title" data-i18n-zh="🗺️ 定量降水預報" data-i18n-en="🗺️ Quantitative precipitation forecast">🗺️ 定量降水預報</span>
       <span class="h-tools">
-        <span class="src-tag">中央氣象署</span>
-        <button class="md-chip" id="qpf-refresh">重新整理</button>
+        <span class="src-tag" data-i18n-zh="中央氣象署" data-i18n-en="CWA (data in Chinese)">中央氣象署</span>
+        <button type="button" class="md-chip" id="qpf-refresh" data-i18n-zh="重新整理" data-i18n-en="Refresh">重新整理</button>
       </span></h2>
     <div class="card-body" id="qpf-body"></div>
   </section>
 
   <!-- 這三張同寬並排；任一張取消勾選後，其餘會自動平分整排（見 .card-stack 的 flex 設定） -->
   <section class="card w-third" id="card-sun">
-    <h2><span class="h-title">☀️ 日出/落</span></h2>
+    <h2><span class="h-title" data-i18n-zh="☀️ 日出/落" data-i18n-en="☀️ Sunrise / sunset">☀️ 日出/落</span></h2>
     <div class="card-body" id="sun-body"></div>
   </section>
 
   <section class="card w-third" id="card-moon">
-    <h2><span class="h-title">🌗 月相</span>
-      <span class="h-tools"><button class="md-chip" id="moon-month-btn">月相表</button></span></h2>
+    <h2><span class="h-title" data-i18n-zh="🌗 月相" data-i18n-en="🌗 Moon phase">🌗 月相</span>
+      <span class="h-tools"><button type="button" class="md-chip" id="moon-month-btn" data-i18n-zh="月相表" data-i18n-en="Moon calendar">月相表</button></span></h2>
     <div class="card-body" id="moon-body"></div>
   </section>
 
   <section class="card w-third" id="card-tide">
-    <h2><span class="h-title">🌊 潮汐</span>
-      <span class="h-tools"><button class="md-chip" id="tide-month-btn">潮汐表</button></span></h2>
+    <h2><span class="h-title" data-i18n-zh="🌊 潮汐" data-i18n-en="🌊 Tides">🌊 潮汐</span>
+      <span class="h-tools"><button type="button" class="md-chip" id="tide-month-btn" data-i18n-zh="潮汐表" data-i18n-en="Tide table">潮汐表</button></span></h2>
     <div class="card-body" id="tide-body"></div>
   </section>
 
   </div>
 
-  <footer>
+  <footer data-i18n-html-zh="日月時刻為本機天文計算，時區固定臺灣時間（+08:00）；天氣、潮汐、雨量與雷達回波來自中央氣象署開放資料；逐時雨量預報來自 &lt;a href=&quot;https://open-meteo.com/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Open-Meteo&lt;/a&gt;（CC BY 4.0）。"
+          data-i18n-html-en="Sun and moon times are computed locally; timezone is fixed to Taiwan time (+08:00). Weather, tides, rainfall and radar come from Central Weather Administration (CWA) open data; hourly rainfall forecasts come from &lt;a href=&quot;https://open-meteo.com/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Open-Meteo&lt;/a&gt; (CC BY 4.0). Source data from CWA (weather text, warnings, place names) is shown in Chinese as published.">
     日月時刻為本機天文計算，時區固定臺灣時間（+08:00）；
     天氣、潮汐、雨量與雷達回波來自中央氣象署開放資料；
     逐時雨量預報來自 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（CC BY 4.0）。
@@ -201,10 +262,10 @@
 </div>
 
 <div class="overlay" id="overlay">
-  <div class="overlay-box">
+  <div class="overlay-box" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
     <div class="overlay-head">
       <h3 id="overlay-title"></h3>
-      <button id="overlay-close" class="md-btn-out icon-only" aria-label="關閉">✕</button>
+      <button type="button" id="overlay-close" class="md-btn-out icon-only" aria-label="關閉" title="關閉" data-i18n-title-zh="關閉" data-i18n-title-en="Close">✕</button>
     </div>
     <div class="overlay-body" id="overlay-body"></div>
   </div>
@@ -230,6 +291,6 @@
 <script src="js/share.js?v=20261118a"></script>
 <script src="js/map.js?v=20261118a"></script>
 <script src="js/app.js?v=20261118a"></script>
-<script src="https://win-hs.github.io/portfolio/assets/js/contact-drawer.js" defer></script>
+<script src="https://win-hs.github.io/portfolio/assets/js/contact-drawer.js?v=2" defer></script>
 </body>
 </html>
