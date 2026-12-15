@@ -4,27 +4,30 @@
  */
 
 const Share = (function () {
+  const T = (zh, en) => (window.FieldBoxUI ? FieldBoxUI.t(zh, en) : zh);
   const pad = (n) => String(n).padStart(2, '0');
 
   /* ---------------- 純文字 ---------------- */
 
   function buildText(d) {
     const lines = [
-      `【開工吉時】${d.date.replace(/-/g, '/')}（週${d.weekday}）`,
-      `地點：${d.place}（${d.lat.toFixed(5)}, ${d.lon.toFixed(5)}）`,
+      T(`【開工吉時】${d.date.replace(/-/g, '/')}（週${d.weekday}）`, `[GoTime] ${d.date.replace(/-/g, '/')} (${d.weekday})`),
+      T(`地點：${d.place}（${d.lat.toFixed(5)}, ${d.lon.toFixed(5)}）`, `Place: ${d.place} (${d.lat.toFixed(5)}, ${d.lon.toFixed(5)})`),
       '',
     ];
     for (const b of d.blocks) {
-      if (!b.items.length) { lines.push(`${b.rule.name}：${b.reason || '無可用時段'}`); continue; }
-      lines.push(`${b.rule.name}（${Plan.ruleText(b.rule)}）`);
+      if (!b.items.length) { lines.push(T(`${b.rule.name}：${b.reason || '無可用時段'}`, `${b.rule.name}: ${b.reason || 'No usable window'}`)); continue; }
+      lines.push(T(`${b.rule.name}（${Plan.ruleText(b.rule)}）`, `${b.rule.name} (${Plan.ruleText(b.rule)})`));
       for (const w of b.items) lines.push(`  ${d.hhmm(w.start)} - ${d.hhmm(w.end)}　${d.dur(w.start, w.end)}`);
     }
     lines.push('');
-    lines.push(`日出 ${d.sunrise}／日落 ${d.sunset}`);
-    lines.push(`月相 ${d.moonName} 照度 ${d.moonIllum}%`);
+    lines.push(T(`日出 ${d.sunrise}／日落 ${d.sunset}`, `Sunrise ${d.sunrise} / Sunset ${d.sunset}`));
+    lines.push(T(`月相 ${d.moonName} 照度 ${d.moonIllum}%`, `Moon: ${d.moonName}, ${d.moonIllum}% illuminated`));
     if (d.tide) {
-      lines.push(`潮汐（${d.tideName}）${d.tide.range}潮：`
-        + d.tide.times.map((t) => `${t.tide}${t.hhmm}`).join('、'));
+      lines.push(T(`潮汐（${d.tideName}）${d.tide.range}潮：`
+        + d.tide.times.map((t) => `${t.tide}${t.hhmm}`).join('、'),
+        `Tides (${d.tideName}): `
+        + d.tide.times.map((t) => `${t.tide === '滿潮' ? 'High' : 'Low'} ${t.hhmm}`).join(', ')));
     }
     return lines.join('\n');
   }
@@ -59,7 +62,7 @@ const Share = (function () {
 
     let y = M + 12;
     c.fillStyle = '#202124'; c.font = `700 22px ${FS}`; c.textBaseline = 'alphabetic';
-    c.fillText(`開工吉時　${d.date.replace(/-/g, '/')}（週${d.weekday}）`, M, y);
+    c.fillText(T(`開工吉時　${d.date.replace(/-/g, '/')}（週${d.weekday}）`, `GoTime  ${d.date.replace(/-/g, '/')} (${d.weekday})`), M, y);
     y += 26;
     c.fillStyle = '#5f6368'; c.font = `14px ${FS}`;
     c.fillText(d.place, M, y);
@@ -78,7 +81,7 @@ const Share = (function () {
 
       if (!b.items.length) {
         c.fillStyle = '#5f6368'; c.font = `13px ${FS}`;
-        c.fillText(b.reason || '無可用時段', M + 14, y);
+        c.fillText(b.reason || T('無可用時段', 'No usable window'), M + 14, y);
         y += 24;
       } else {
         for (const w of b.items) {
@@ -96,7 +99,8 @@ const Share = (function () {
 
     y = h - M + 4;
     c.fillStyle = '#80868b'; c.font = `11px ${FS}`;
-    c.fillText(`日出 ${d.sunrise}　日落 ${d.sunset}　${d.moonName} ${d.moonIllum}%　— GoTime 開工吉時`, M, y);
+    c.fillText(T(`日出 ${d.sunrise}　日落 ${d.sunset}　${d.moonName} ${d.moonIllum}%　— GoTime 開工吉時`,
+      `Sunrise ${d.sunrise}  Sunset ${d.sunset}  ${d.moonName} ${d.moonIllum}%  — GoTime`), M, y);
 
     return cv;
   }

@@ -11,6 +11,7 @@
  */
 
 const RainChart = (function () {
+  const T = (zh, en) => (window.FieldBoxUI ? FieldBoxUI.t(zh, en) : zh);
   const H = 240;
   const PAD = { t: 18, b: 54 };                 // 圖面本身只需上下留白
   const AX = { l: 76, r: 72 };                  // 左右固定軸的寬度（軸標題＋帶單位刻度）
@@ -97,7 +98,7 @@ const RainChart = (function () {
 
     const hasRain = rain.some((v) => v !== null);
     const hasPop = spans.length > 0;
-    if (!hasRain && !hasPop) return '<div class="state">此範圍無雨量與降雨機率資料</div>';
+    if (!hasRain && !hasPop) return `<div class="state">${T('此範圍無雨量與降雨機率資料', 'No rainfall or rain-probability data in this range')}</div>`;
 
     const maxMM = niceMax(Math.max(...rain.filter((v) => v !== null), 0));
     const W = STEP * N;                       // 圖面本身，不含左右軸
@@ -135,7 +136,7 @@ const RainChart = (function () {
       const midY = PAD.t + plotH / 2;
       const tx = side === 'l' ? 14 : w - 14;
       const rot = side === 'l' ? -90 : 90;
-      const title = side === 'l' ? '雨量（mm）' : '降雨機率（%）';
+      const title = side === 'l' ? T('雨量（mm）', 'Rainfall (mm)') : T('降雨機率（%）', 'Rain chance (%)');
       s += `<text x="${tx}" y="${midY}" class="rc-axis-t" transform="rotate(${rot} ${tx} ${midY})">${title}</text>`;
       return `<svg viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" class="rc-axis-svg">${s}</svg>`;
     };
@@ -189,8 +190,8 @@ const RainChart = (function () {
       }
     }
 
-    const legend = (hasRain ? '<span class="lg rc-lg-rain">雨量（左軸 mm）</span>' : '')
-      + (hasPop ? '<span class="lg rc-lg-pop">降雨機率（右軸 %，滿刻度 100%）</span>' : '');
+    const legend = (hasRain ? `<span class="lg rc-lg-rain">${T('雨量（左軸 mm）', 'Rainfall (left axis, mm)')}</span>` : '')
+      + (hasPop ? `<span class="lg rc-lg-pop">${T('降雨機率（右軸 %，滿刻度 100%）', 'Rain chance (right axis %, full scale 100%)')}</span>` : '');
 
     return `
       <div class="hb-legend">${legend}</div>

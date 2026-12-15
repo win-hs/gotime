@@ -1,6 +1,7 @@
 /* 地理對應：最近鄉鎮／潮汐點、本機地名建議、Nominatim 搜尋 */
 
 const Geo = (function () {
+  const T = (zh, en) => (window.FieldBoxUI ? FieldBoxUI.t(zh, en) : zh);
   let towns = null, tidePts = null, loading = null, index = null, counties = null;
 
   // 各縣市 1 週預報資料集代碼 → 縣市名（towns.json 只存 ds7，縣市由此回推）
@@ -69,12 +70,17 @@ const Geo = (function () {
       lon: list.reduce((s, x) => s + x.lon, 0) / list.length,
     }));
 
+    const KIND_EN = { '鄉鎮': 'Township', '漁港': 'Fishing port', '海釣': 'Shore fishing',
+      '海水浴場': 'Beach', '潛點': 'Dive site', '衝浪': 'Surf spot' };
     index = [
-      ...counties.map((c) => ({ label: c.name, sub: '縣市', lat: c.lat, lon: c.lon, rank: 0 })),
+      ...counties.map((c) => ({ label: c.name, get sub() { return T('縣市', 'County / city'); },
+        lat: c.lat, lon: c.lon, rank: 0 })),
       ...towns.map((t) => ({ label: t.name, sub: t.county, lat: t.lat, lon: t.lon, rank: 1 })),
       // 潮汐點只收漁港／潛點等獨有地名；「鄉鎮」類與上面的鄉鎮清單重複，會白佔建議名額
       ...tidePts.filter((p) => p.kind !== '鄉鎮')
-        .map((p) => ({ label: p.name, sub: '潮汐點・' + p.kind, lat: p.lat, lon: p.lon, rank: 2 })),
+        .map((p) => ({ label: p.name,
+          get sub() { return T('潮汐點・' + p.kind, 'Tide point · ' + (KIND_EN[p.kind] || p.kind)); },
+          lat: p.lat, lon: p.lon, rank: 2 })),
     ];
     for (const it of index) it._n = norm(it.label);
   }

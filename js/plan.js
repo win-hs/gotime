@@ -4,38 +4,42 @@
  */
 
 const Plan = (function () {
+  const T = (zh, en) => (window.FieldBoxUI ? FieldBoxUI.t(zh, en) : zh);
   const KEY = 'gotime.rules';
   const SET_KEY = 'gotime.rulesets';
 
   const ANCHORS = [
-    { id: 'fixed',        label: '指定時刻' },
-    { id: 'sunrise',      label: '日出' },
-    { id: 'sunset',       label: '日落' },
-    { id: 'civilDawn',    label: '民用曙光始' },
-    { id: 'civilDusk',    label: '民用暮光終' },
-    { id: 'nauticalDawn', label: '航海曙光始' },
-    { id: 'nauticalDusk', label: '航海暮光終' },
-    { id: 'astroDawn',    label: '天文曙光始' },
-    { id: 'astroDusk',    label: '天文暮光終' },
-    { id: 'moonrise',     label: '月出' },
-    { id: 'moonset',      label: '月落' },
-    { id: 'highTide',     label: '滿潮' },
-    { id: 'highTideAM',   label: '滿潮（上午）' },
-    { id: 'highTidePM',   label: '滿潮（下午）' },
-    { id: 'lowTide',      label: '乾潮' },
-    { id: 'lowTideAM',    label: '乾潮（上午）' },
-    { id: 'lowTidePM',    label: '乾潮（下午）' },
+    { id: 'fixed',        label: '指定時刻', labelEn: 'Fixed time' },
+    { id: 'sunrise',      label: '日出', labelEn: 'Sunrise' },
+    { id: 'sunset',       label: '日落', labelEn: 'Sunset' },
+    { id: 'civilDawn',    label: '民用曙光始', labelEn: 'Civil dawn' },
+    { id: 'civilDusk',    label: '民用暮光終', labelEn: 'Civil dusk ends' },
+    { id: 'nauticalDawn', label: '航海曙光始', labelEn: 'Nautical dawn' },
+    { id: 'nauticalDusk', label: '航海暮光終', labelEn: 'Nautical dusk ends' },
+    { id: 'astroDawn',    label: '天文曙光始', labelEn: 'Astronomical dawn' },
+    { id: 'astroDusk',    label: '天文暮光終', labelEn: 'Astronomical dusk ends' },
+    { id: 'moonrise',     label: '月出', labelEn: 'Moonrise' },
+    { id: 'moonset',      label: '月落', labelEn: 'Moonset' },
+    { id: 'highTide',     label: '滿潮', labelEn: 'High tide' },
+    { id: 'highTideAM',   label: '滿潮（上午）', labelEn: 'High tide (AM)' },
+    { id: 'highTidePM',   label: '滿潮（下午）', labelEn: 'High tide (PM)' },
+    { id: 'lowTide',      label: '乾潮', labelEn: 'Low tide' },
+    { id: 'lowTideAM',    label: '乾潮（上午）', labelEn: 'Low tide (AM)' },
+    { id: 'lowTidePM',    label: '乾潮（下午）', labelEn: 'Low tide (PM)' },
   ];
-  const anchorLabel = (id) => (ANCHORS.find((a) => a.id === id) || {}).label || id;
+  const anchorLabel = (id) => {
+    const a = ANCHORS.find((x) => x.id === id);
+    return a ? T(a.label, a.labelEn) : id;
+  };
   const isTide = (id) => /^(high|low)Tide/.test(id);
   const isFixed = (id) => id === 'fixed';
 
   const DEFAULTS = [
-    { id: 'r-bird', name: '鳥類調查',
+    { id: 'r-bird', get name() { return T('鳥類調查', 'Bird survey'); },
       start: { anchor: 'sunrise', offset: 0 }, end: { anchor: 'sunrise', offset: 180 } },
-    { id: 'r-inter', name: '潮間帶調查',
+    { id: 'r-inter', get name() { return T('潮間帶調查', 'Intertidal survey'); },
       start: { anchor: 'lowTide', offset: -30 }, end: { anchor: 'lowTide', offset: 30 } },
-    { id: 'r-bat', name: '蝙蝠調查',
+    { id: 'r-bat', get name() { return T('蝙蝠調查', 'Bat survey'); },
       start: { anchor: 'sunset', offset: -30 }, end: { anchor: 'sunset', offset: 120 } },
   ];
 
@@ -135,9 +139,9 @@ const Plan = (function () {
     if (!starts.length || !ends.length) {
       const missing = !starts.length ? rule.start.anchor : rule.end.anchor;
       let reason;
-      if (!isTide(missing)) reason = `當日無「${anchorLabel(missing)}」`;
-      else if (!ctx.tideDay) reason = '此地點／日期無潮汐資料';
-      else reason = `當日無「${anchorLabel(missing)}」`;   // 例如當天下午沒有乾潮
+      if (!isTide(missing)) reason = T(`當日無「${anchorLabel(missing)}」`, `No “${anchorLabel(missing)}” on this date`);
+      else if (!ctx.tideDay) reason = T('此地點／日期無潮汐資料', 'No tide data for this place/date');
+      else reason = T(`當日無「${anchorLabel(missing)}」`, `No “${anchorLabel(missing)}” on this date`);   // 例如當天下午沒有乾潮
       return { windows: [], reason };
     }
 
@@ -155,7 +159,8 @@ const Plan = (function () {
       if (rule.end.offset <= rule.start.offset) {
         return {
           windows: [],
-          reason: `結束（${sideText(rule.end)}）不晚於開始（${sideText(rule.start)}），請調整偏移`,
+          reason: T(`結束（${sideText(rule.end)}）不晚於開始（${sideText(rule.start)}），請調整偏移`,
+            `End (${sideText(rule.end)}) is not after start (${sideText(rule.start)}); adjust the offsets`),
         };
       }
       starts.forEach((s, i) => {
@@ -175,19 +180,20 @@ const Plan = (function () {
     if (bad.length && bad.length === windows.length) {
       return {
         windows: [],
-        reason: `結束時間早於開始時間（${sideText(rule.start)} ～ ${sideText(rule.end)}），請調整偏移`,
+        reason: T(`結束時間早於開始時間（${sideText(rule.start)} ～ ${sideText(rule.end)}），請調整偏移`,
+            `End is before start (${sideText(rule.start)} – ${sideText(rule.end)}); adjust the offsets`),
       };
     }
     const good = windows.filter((w) => w.end > w.start);
     good.sort((a, b) => a.start - b.start);
     return {
       windows: good,
-      reason: bad.length ? '部分時段因偏移設定為負長度，已略過' : null,
+      reason: bad.length ? T('部分時段因偏移設定為負長度，已略過', 'Some windows had negative length from the offsets and were skipped') : null,
     };
   }
 
   /** 偏移顯示：正數帶 + 號 */
-  const fmtOffset = (m) => (m === 0 ? '' : (m > 0 ? ' +' : ' −') + Math.abs(m) + ' 分');
+  const fmtOffset = (m) => (m === 0 ? '' : (m > 0 ? ' +' : ' −') + Math.abs(m) + T(' 分', ' min'));
 
   /** 單側的文字描述 */
   function sideText(side) {

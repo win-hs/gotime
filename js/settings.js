@@ -1,28 +1,29 @@
 /* 顯示設定：資料卡開關、曙暮光列、天數、雷達。存 localStorage，每台裝置各自記住。 */
 
 const Settings = (function () {
+  const T = (zh, en) => (window.FieldBoxUI ? FieldBoxUI.t(zh, en) : zh);
   const KEY = 'gotime.display';
 
   // 面板上的勾選框；同時決定天氣預報表要出現哪些列
   // weather 為主資料，不可取消
   const CARDS = [
-    { id: 'weather', label: '天氣', locked: true },
-    { id: 'rain', label: '雨量' },
-    { id: 'qpf', label: '定量降水預報' },
-    { id: 'moon', label: '月相' },
-    { id: 'sun', label: '日出/落' },
-    { id: 'tide', label: '潮汐' },
+    { id: 'weather', label: '天氣', labelEn: 'Weather', locked: true },
+    { id: 'rain', label: '雨量', labelEn: 'Rainfall' },
+    { id: 'qpf', label: '定量降水預報', labelEn: 'QPF' },
+    { id: 'moon', label: '月相', labelEn: 'Moon phase' },
+    { id: 'sun', label: '日出/落', labelEn: 'Sunrise/set' },
+    { id: 'tide', label: '潮汐', labelEn: 'Tides' },
   ];
   const LOCKED = CARDS.filter((c) => c.locked).map((c) => c.id);
 
   // 日出/落卡裡可勾選的曙暮光（各含晨昏兩個時刻）
   const TWILIGHTS = [
-    { id: 'twAstro', label: '天文曙暮光', keys: ['astroDawn', 'astroDusk'] },
-    { id: 'twNautical', label: '航海曙暮光', keys: ['nauticalDawn', 'nauticalDusk'] },
-    { id: 'twCivil', label: '民用曙暮光', keys: ['civilDawn', 'civilDusk'] },
+    { id: 'twAstro', label: '天文曙暮光', labelEn: 'Astronomical twilight', keys: ['astroDawn', 'astroDusk'] },
+    { id: 'twNautical', label: '航海曙暮光', labelEn: 'Nautical twilight', keys: ['nauticalDawn', 'nauticalDusk'] },
+    { id: 'twCivil', label: '民用曙暮光', labelEn: 'Civil twilight', keys: ['civilDawn', 'civilDusk'] },
   ];
 
-  const RANGES = [{ id: 3, label: '3 天' }, { id: 7, label: '1 週' }];
+  const RANGES = [{ id: 3, label: '3 天', labelEn: '3 days' }, { id: 7, label: '1 週', labelEn: '1 week' }];
 
   const DEFAULTS = {
     cards: { weather: true, rain: true, qpf: true, moon: true, sun: true, tide: true },

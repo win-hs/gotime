@@ -10,6 +10,7 @@
  */
 
 const OpenMeteo = (function () {
+  const T = (zh, en) => (window.FieldBoxUI ? FieldBoxUI.t(zh, en) : zh);
   const BASE = 'https://api.open-meteo.com/v1/forecast';
   // Open-Meteo 的失敗型態是「間歇性卡死」：健康時約 0.3 秒回應，卡住時連 40 秒都不回
   // （實測連續 3 次卡死後第 4 次 1 秒內成功）。與其單次等 15 秒，
@@ -42,11 +43,11 @@ const OpenMeteo = (function () {
       try {
         const r = await fetch(BASE + '?' + q, { signal: ctl.signal });
         // 4xx 是請求本身有問題（重試也一樣），直接放棄；5xx 與逾時才值得重試
-        if (r.status >= 400 && r.status < 500) throw fatal('Open-Meteo 請求被拒 ' + r.status);
-        if (!r.ok) throw new Error('Open-Meteo 伺服器錯誤 ' + r.status);
+        if (r.status >= 400 && r.status < 500) throw fatal(T('Open-Meteo 請求被拒 ', 'Open-Meteo request rejected ') + r.status);
+        if (!r.ok) throw new Error(T('Open-Meteo 伺服器錯誤 ', 'Open-Meteo server error ') + r.status);
         const j = await r.json();
         const h = j.hourly;
-        if (!h || !h.time || !h.time.length) throw fatal('Open-Meteo 無此範圍資料');
+        if (!h || !h.time || !h.time.length) throw fatal(T('Open-Meteo 無此範圍資料', 'Open-Meteo has no data for this range'));
 
         const num = (v) => (v === null || v === undefined ? null : Number(v));
         const out = {
@@ -58,10 +59,10 @@ const OpenMeteo = (function () {
         return out;
       } catch (e) {
         if (e.fatal) throw e;
-        lastErr = e.name === 'AbortError' ? new Error('Open-Meteo 連線逾時') : e;
+        lastErr = e.name === 'AbortError' ? new Error(T('Open-Meteo 連線逾時', 'Open-Meteo connection timed out')) : e;
       } finally { clearTimeout(timer); }
     }
-    throw new Error(lastErr.message + `（已重試 ${ATTEMPTS} 次）`);
+    throw new Error(lastErr.message + T(`（已重試 ${ATTEMPTS} 次）`, ` (retried ${ATTEMPTS} times)`));
   }
 
   function fatal(msg) { const e = new Error(msg); e.fatal = true; return e; }

@@ -1,6 +1,7 @@
 /* 天文計算：全部本地運算，不需網路。時刻一律以臺灣時間（+08:00）呈現。 */
 
 const Astro = (function () {
+  const T = (zh, en) => (window.FieldBoxUI ? FieldBoxUI.t(zh, en) : zh);
   const TZ = CONFIG.TZ;
 
   const fmtTime = new Intl.DateTimeFormat('zh-TW', {
@@ -27,8 +28,8 @@ const Astro = (function () {
     if (!isValid(d)) return { text: '—', note: '' };
     const dayStr = fmtDate.format(d);
     let note = '';
-    if (dayStr > baseDate) note = '翌日';
-    else if (dayStr < baseDate) note = '前日';
+    if (dayStr > baseDate) note = T('翌日', 'next day');
+    else if (dayStr < baseDate) note = T('前日', 'prev. day');
     return { text: fmtTime.format(d), note };
   }
 
@@ -37,20 +38,20 @@ const Astro = (function () {
     const t = SunCalc.getTimes(noonOf(dateStr), lat, lon);
     const rows = [
       // 圖示以「類型」區分：星＝天文、錨＝航海、雲日＝民用；日出☀️與日落🌆刻意差異最大
-      { key: 'astroDawn', label: '天文曙光始', em: '⭐', d: t.nightEnd, group: 'dawn' },
-      { key: 'nauticalDawn', label: '航海曙光始', em: '⚓', d: t.nauticalDawn, group: 'dawn' },
-      { key: 'civilDawn', label: '民用曙光始', em: '🌤️', d: t.dawn, group: 'dawn' },
-      { key: 'sunrise', label: '日出', em: '☀️', d: t.sunrise, group: 'rise' },
-      { key: 'sunset', label: '日落', em: '🌆', d: t.sunset, group: 'set' },
-      { key: 'civilDusk', label: '民用暮光終', em: '🌥️', d: t.dusk, group: 'dusk' },
-      { key: 'nauticalDusk', label: '航海暮光終', em: '⚓', d: t.nauticalDusk, group: 'dusk' },
-      { key: 'astroDusk', label: '天文暮光終', em: '⭐', d: t.night, group: 'dusk' },
+      { key: 'astroDawn', label: T('天文曙光始', 'Astronomical dawn'), em: '⭐', d: t.nightEnd, group: 'dawn' },
+      { key: 'nauticalDawn', label: T('航海曙光始', 'Nautical dawn'), em: '⚓', d: t.nauticalDawn, group: 'dawn' },
+      { key: 'civilDawn', label: T('民用曙光始', 'Civil dawn'), em: '🌤️', d: t.dawn, group: 'dawn' },
+      { key: 'sunrise', label: T('日出', 'Sunrise'), em: '☀️', d: t.sunrise, group: 'rise' },
+      { key: 'sunset', label: T('日落', 'Sunset'), em: '🌆', d: t.sunset, group: 'set' },
+      { key: 'civilDusk', label: T('民用暮光終', 'Civil dusk ends'), em: '🌥️', d: t.dusk, group: 'dusk' },
+      { key: 'nauticalDusk', label: T('航海暮光終', 'Nautical dusk ends'), em: '⚓', d: t.nauticalDusk, group: 'dusk' },
+      { key: 'astroDusk', label: T('天文暮光終', 'Astronomical dusk ends'), em: '⭐', d: t.night, group: 'dusk' },
     ].map((r) => Object.assign(r, fmt(r.d, dateStr)));
 
     let dayLength = '—';
     if (isValid(t.sunrise) && isValid(t.sunset)) {
       const mins = Math.round((t.sunset - t.sunrise) / 60000);
-      dayLength = `${Math.floor(mins / 60)} 小時 ${mins % 60} 分`;
+      dayLength = T(`${Math.floor(mins / 60)} 小時 ${mins % 60} 分`, `${Math.floor(mins / 60)} h ${mins % 60} min`);
     }
     return { rows, dayLength, raw: t };
   }
@@ -93,19 +94,20 @@ const Astro = (function () {
   }
 
   const PHASES = [
-    { max: 0.02, name: '新月（朔）' },
-    { max: 0.23, name: '眉月' },
-    { max: 0.27, name: '上弦月' },
-    { max: 0.48, name: '盈凸月' },
-    { max: 0.52, name: '滿月（望）' },
-    { max: 0.73, name: '虧凸月' },
-    { max: 0.77, name: '下弦月' },
-    { max: 0.98, name: '殘月' },
-    { max: 1.01, name: '新月（朔）' },
+    { max: 0.02, name: '新月（朔）', nameEn: 'New moon' },
+    { max: 0.23, name: '眉月', nameEn: 'Waxing crescent' },
+    { max: 0.27, name: '上弦月', nameEn: 'First quarter' },
+    { max: 0.48, name: '盈凸月', nameEn: 'Waxing gibbous' },
+    { max: 0.52, name: '滿月（望）', nameEn: 'Full moon' },
+    { max: 0.73, name: '虧凸月', nameEn: 'Waning gibbous' },
+    { max: 0.77, name: '下弦月', nameEn: 'Last quarter' },
+    { max: 0.98, name: '殘月', nameEn: 'Waning crescent' },
+    { max: 1.01, name: '新月（朔）', nameEn: 'New moon' },
   ];
 
   function phaseName(p) {
-    return PHASES.find((x) => p < x.max).name;
+    const ph = PHASES.find((x) => p < x.max);
+    return T(ph.name, ph.nameEn);
   }
 
   /** 月亮：月相、照度、月出月落 */

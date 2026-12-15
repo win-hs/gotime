@@ -1,6 +1,7 @@
 /* Leaflet 地圖：點選取點，可視範圍限制在台灣；雷達回波疊圖 */
 
 const GMap = (function () {
+  const T = (zh, en) => (window.FieldBoxUI ? FieldBoxUI.t(zh, en) : zh);
   let map = null, marker = null, onPick = null,
     radarLayer = null, typhoonLayer = null;
 
@@ -157,23 +158,34 @@ const GMap = (function () {
       if (f.lat === null) continue;
       add(L.circleMarker([f.lat, f.lon], { radius: 4, color: '#fff', weight: 1.5,
         fillColor: '#d93025', fillOpacity: 1 })
-        .bindTooltip(`${f.hour} 小時後`, { direction: 'top', offset: [0, -4] })
-        .bindPopup(`<b>${c.name}　${f.hour} 小時後</b><br>`
+        .bindTooltip(T(`${f.hour} 小時後`, `+${f.hour} h`), { direction: 'top', offset: [0, -4] })
+        .bindPopup(T(`<b>${c.name}　${f.hour} 小時後</b><br>`
           + `中心 ${f.lat}N ${f.lon}E<br>`
           + (f.wind ? `近中心最大風速 ${f.wind} m/s<br>` : '')
           + (f.pressure ? `中心氣壓 ${f.pressure} hPa<br>` : '')
           + (f.r15 ? `七級風暴風半徑 ${f.r15} km<br>` : '')
-          + (f.r70 ? `70% 機率半徑 ${f.r70} km` : '')));
+          + (f.r70 ? `70% 機率半徑 ${f.r70} km` : ''),
+          `<b>${c.name} +${f.hour} h</b><br>`
+          + `Centre ${f.lat}N ${f.lon}E<br>`
+          + (f.wind ? `Max wind near centre ${f.wind} m/s<br>` : '')
+          + (f.pressure ? `Central pressure ${f.pressure} hPa<br>` : '')
+          + (f.r15 ? `Beaufort-7 storm radius ${f.r15} km<br>` : '')
+          + (f.r70 ? `70% probability radius ${f.r70} km` : ''))));
     }
 
     // 颱風中心
     add(L.marker([c.now.lat, c.now.lon], { icon: TYPHOON_ICON, zIndexOffset: 500 })
       .bindTooltip(`${c.grade} ${c.name}`, { direction: 'top', offset: [0, -12], permanent: false })
-      .bindPopup(`<b>${c.grade}　${c.name}</b>（${c.intlName}）<br>`
+      .bindPopup(T(`<b>${c.grade}　${c.name}</b>（${c.intlName}）<br>`
         + `中心 ${c.now.lat}N ${c.now.lon}E<br>`
         + (c.now.pressure ? `中心氣壓 ${c.now.pressure} hPa<br>` : '')
         + (c.now.wind ? `近中心最大風速 ${c.now.wind} m/s（陣風 ${c.now.gust || '—'}）<br>` : '')
-        + (c.now.movePred ? c.now.movePred : '')));
+        + (c.now.movePred ? c.now.movePred : ''),
+        `<b>${c.grade} ${c.name}</b> (${c.intlName})<br>`
+        + `Centre ${c.now.lat}N ${c.now.lon}E<br>`
+        + (c.now.pressure ? `Central pressure ${c.now.pressure} hPa<br>` : '')
+        + (c.now.wind ? `Max wind near centre ${c.now.wind} m/s (gusts ${c.now.gust || '—'})<br>` : '')
+        + (c.now.movePred ? c.now.movePred : ''))));
 
     typhoonLayer.addTo(map);
   }

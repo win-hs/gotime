@@ -4,11 +4,14 @@
  */
 
 const Forecast = (function () {
+  const T = (zh, en) => (window.FieldBoxUI ? FieldBoxUI.t(zh, en) : zh);
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
+  const WD_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   function weekday(dateStr) {
     const [y, m, d] = dateStr.split('-').map(Number);
-    return WD[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+    const i = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    return T(WD[i], WD_EN[i]);
   }
 
   /** 由天氣現象文字取代表圖示（避開整份 WeatherCode 對照表） */
@@ -61,10 +64,10 @@ const Forecast = (function () {
     const head1 = dates.map((d) => `
       <th colspan="2" class="fc-date${d === opt.current ? ' cur' : ''}${d === opt.today ? ' today' : ''}">
         <div class="fc-d">${d.slice(5).replace('-', '/')}</div>
-        <div class="fc-w">星期${weekday(d)}</div>
+        <div class="fc-w">${T('星期' + weekday(d), weekday(d))}</div>
       </th>`).join('');
     const head2 = cols.map((c) =>
-      `<th class="fc-part">${c.part === 'day' ? '白天' : '晚上'}</th>`).join('');
+      `<th class="fc-part">${c.part === 'day' ? T('白天', 'Day') : T('晚上', 'Night')}</th>`).join('');
 
     const row = (label, cellFn, cls) =>
       `<tr><th class="fc-rh">${label}</th>${cols.map((c) =>
@@ -77,24 +80,24 @@ const Forecast = (function () {
 
     const rows = [];
 
-    rows.push(row('天氣狀況', (c) => c.p
+    rows.push(row(T('天氣狀況', 'Weather'), (c) => c.p
       ? `<div class="fc-ico">${icon(c.p.weather, c.part === 'night')}</div>
          <div class="fc-wx">${c.p.weather ? wrapWeather(c.p.weather) : '—'}</div>`
       : '—'));
 
-    rows.push(row('最高溫', (c) => c.p ? val(c.p.tMax, '°C') : '—', 'fc-hi'));
-    rows.push(row('最低溫', (c) => c.p ? val(c.p.tMin, '°C') : '—', 'fc-lo'));
-    rows.push(row('降雨機率', (c) => c.p && c.p.pop !== null
+    rows.push(row(T('最高溫', 'High'), (c) => c.p ? val(c.p.tMax, '°C') : '—', 'fc-hi'));
+    rows.push(row(T('最低溫', 'Low'), (c) => c.p ? val(c.p.tMin, '°C') : '—', 'fc-lo'));
+    rows.push(row(T('降雨機率', 'Rain chance'), (c) => c.p && c.p.pop !== null
       ? `<span class="fc-pop">${c.p.pop}%</span>` : '—'));
-    rows.push(row('體感溫度', (c) => (c.p && c.p.atMin !== null && c.p.atMax !== null)
+    rows.push(row(T('體感溫度', 'Feels like'), (c) => (c.p && c.p.atMin !== null && c.p.atMax !== null)
       ? `${c.p.atMin} - ${c.p.atMax}°C` : '—', 'fc-sm'));
-    rows.push(row('風向風級', (c) => c.p
+    rows.push(row(T('風向風級', 'Wind'), (c) => c.p
       ? `<div class="fc-sm">${esc(c.p.windDir || '—')}</div>
-         <div class="fc-sm">${c.p.beaufort ? c.p.beaufort + ' 級' : (c.p.wind !== null ? c.p.wind + ' 級' : '')}</div>`
+         <div class="fc-sm">${c.p.beaufort ? c.p.beaufort + T(' 級', ' Bft') : (c.p.wind !== null ? c.p.wind + T(' 級', ' Bft') : '')}</div>`
       : '—'));
 
     if (opt.show.sun) {
-      rows.push(dayRow('日出／日落', (d) => {
+      rows.push(dayRow(T('日出／日落', 'Sunrise / set'), (d) => {
         const s = Astro.sun(d, opt.lat, opt.lon);
         const g = (k) => (s.rows.find((r) => r.key === k) || {}).text || '—';
         // 用區塊元素強制上下兩列，不讓它視欄寬決定要不要換行
@@ -102,7 +105,7 @@ const Forecast = (function () {
       }));
     }
     if (opt.show.moon) {
-      rows.push(dayRow('月相', (d) => {
+      rows.push(dayRow(T('月相', 'Moon'), (d) => {
         const m = Astro.moon(d, opt.lat, opt.lon);
         return `<div class="fc-moon">${Astro.moonSVG(m.phase, 26)}
           <span class="fc-sm">${esc(m.phaseName.replace(/（.*）/, ''))} ${m.illumination}%</span></div>`;
@@ -110,20 +113,20 @@ const Forecast = (function () {
     }
     if (opt.show.tide && opt.tideDays) {
       const byTide = new Map(opt.tideDays.map((t) => [t.date, t]));
-      rows.push(dayRow('潮汐', (d) => {
+      rows.push(dayRow(T('潮汐', 'Tides'), (d) => {
         const t = byTide.get(d);
         if (!t) return '—';
         // 逐潮次一行（橫排會換行難讀）
         const times = t.times.map((x) =>
-          `<div class="fc-t ${x.tide === '滿潮' ? 'high' : 'low'}">${x.tide[0]} ${x.hhmm}</div>`).join('');
-        return `<div class="fc-tide"><span class="range r${t.range}">${t.range}</span>
+          `<div class="fc-t ${x.tide === '滿潮' ? 'high' : 'low'}">${T(x.tide[0], x.tide === '滿潮' ? 'H' : 'L')} ${x.hhmm}</div>`).join('');
+        return `<div class="fc-tide"><span class="range r${t.range}">${T(t.range, { '大': 'Spring', '中': 'Mid', '小': 'Neap' }[t.range] || t.range)}</span>
           <div class="fc-tlist">${times}</div></div>`;
       }));
     }
 
     return `<div class="fc-scroll"><table class="fc">
       <thead>
-        <tr><th class="fc-rh fc-corner" rowspan="2">項目</th>${head1}</tr>
+        <tr><th class="fc-rh fc-corner" rowspan="2">${T('項目', 'Item')}</th>${head1}</tr>
         <tr>${head2}</tr>
       </thead>
       <tbody>${rows.join('')}</tbody>
